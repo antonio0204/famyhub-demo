@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FamyHub · Prototipo del nuevo CRM</title>
+<meta name="claude:search" content="Prototipo interactivo de un CRM para un programa de estimulación temprana: dashboard de asistencia, leads, bandeja de WhatsApp con agente de IA, kanban de citas, llamadas de un agente de voz, reactivación, cartera para validar pagos, asistencia validada desde Google Meet, conexión a la base de datos y aplicaciones del negocio, configuración del agente de IA con pruebas, equipo con creación de usuarios y roles (dueña, setter, closer, cartera), asistente central y consumo. Se cambia de rol con un selector y los datos son ficticios. Parecido a un CRM de ventas tipo HubSpot o Kommo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE: producto terminado, cálido y claro, para mostrar al dueño de FamyHub.
+   IDEA: el CRM que su equipo usaría mañana, con el agente trabajando a la vista.
+   PICTURE: cada módulo es la pantalla real, con datos ficticios en movimiento.
+   COLOUR and TYPE: morado FamyHub dominante, rosa de acento, fondo lila suave; Nunito + Nunito Sans.
+   LAYOUT: barra lateral + área de trabajo; en móvil la barra pasa arriba como pestañas. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f2fb,#17111f);--card:light-dark(#ffffff,#221a2d);--ink:light-dark(#2a1b3d,#f1e9f8);--soft:light-dark(#5e4f70,#c3b4d4);--line:light-dark(#e8dcf2,#3a2d4a);--pu:#8a3fb8;--pu2:light-dark(#f1e4fb,#33214a);--pk:#d6456e;--pk2:light-dark(#fde6ee,#4a1f2f);--gr:light-dark(#1d8a5a,#5fd3a0);--gr2:light-dark(#e2f6ec,#173a2b);--am:light-dark(#a8650a,#f2b45a);--am2:light-dark(#fdf0dc,#3d2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,Arial,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font:900 20px Nunito,Arial,sans-serif}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--pu),var(--pk));display:grid;place-items:center;color:#fff;font-style:normal}
+.nav{display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px 12px;border-radius:12px;text-align:left;font-weight:700;color:var(--soft);min-height:44px}
+.nav:hover{background:var(--pu2)}.nav.on{background:var(--pu2);color:var(--pu)}
+.nav b{margin-left:auto;background:var(--pk);color:#fff;font-size:12px;border-radius:99px;padding:1px 8px}
+.who{margin-top:auto;padding:12px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.main{padding:22px clamp(16px,3vw,36px) 40px}
+.demo{background:var(--am2);color:var(--am);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:700;margin-bottom:18px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:clamp(26px,3vw,34px)}.top p{margin:4px 0 0;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:2fr 1fr}
+.kpi small{color:var(--soft);font-weight:700}.kpi div{font:900 34px Nunito,Arial,sans-serif;margin-top:2px}.kpi span{font-size:13.5px;font-weight:700}
+.up{color:var(--gr)}.dn{color:var(--pk)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--pu);color:#fff;min-height:44px}
+.btn.alt{background:var(--pu2);color:var(--pu)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.p-pu{background:var(--pu2);color:var(--pu)}.p-pk{background:var(--pk2);color:var(--pk)}.p-gr{background:var(--gr2);color:var(--gr)}.p-am{background:var(--am2);color:var(--am)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;color:var(--soft);font-size:12.5px;font-weight:700;padding:8px}td{padding:10px 8px;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.logo,.who{display:none}.nav{flex:none}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g3{grid-template-columns:1fr}}
+</style>
+<div class="app">
+<nav class="side" id="side">
+<div class="logo"><i>F</i>FamyHub</div>
+</nav>
+<main class="main">
+<div class="demo">Prototipo de demostración · todos los nombres y cifras son ficticios</div>
+
+<!-- DASHBOARD -->
+<style>
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:80px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
+.track{height:22px;background:var(--pu2);border-radius:8px;position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.heat{display:grid;grid-template-columns:64px repeat(5,minmax(0,1fr));gap:4px;font-size:12.5px;margin-top:10px}
+.heat div{padding:6px 2px;text-align:center;border-radius:6px}
+.live{display:grid;gap:10px;margin-top:10px}
+.live div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;font-size:14.5px}
+</style>
+<section id="v-dashboard" class="view">
+<div class="top"><div><h1>La asistencia sube cuando se agenda cerca</h1><p>Semana del 14 al 18 de diciembre · equipo completo</p></div><button class="btn" onclick="go('asistente')">Preguntarle al asistente</button></div>
+<div class="grid g4" id="kpis"></div>
+<div class="grid g3" style="margin-top:16px">
+<div class="card"><h3>Programadas, confirmadas y asistentes por día</h3><div class="bars" id="dayBars"></div>
+<div class="legend"><span><i style="background:var(--pu)"></i>Asistieron</span><span><i style="background:#c99ae6"></i>Confirmadas</span><span><i style="background:var(--line)"></i>Programadas</span></div></div>
+<div class="card"><h3>Agente trabajando hoy</h3><div class="live" id="live"></div></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+<div class="card"><h3>Asistencia según anticipación del agendamiento</h3><div class="bars" id="antBars"></div><p style="font-size:13.5px;color:var(--soft);margin:10px 0 0">Regla activa: el agente ofrece primero horarios de 0 a 2 días.</p></div>
+<div class="card"><h3>Mapa de asistencia por día y hora</h3><div class="heat" id="heat"></div></div>
+</div>
+</section>
+
+<!-- LEADS -->
+<style>
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-20px 0 50px rgb(0 0 0/.15);padding:22px;overflow:auto;z-index:5;transform:translateX(100%);transition:transform .25s}
+.drawer.open{transform:none}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;font-size:14.5px;margin:14px 0}.kv dt{color:var(--soft)}.kv dd{margin:0;font-weight:700}
+</style>
+<section id="v-leads" class="view hide">
+<div class="top"><div><h1>Leads</h1><p>Clasificados por el agente: nivel de triaje y calificación</p></div><button class="btn alt" onclick="callSel()">Llamar con Sofía a los sin gestión</button></div>
+<div class="filters"><input id="q" placeholder="Buscar por nombre o ciudad" oninput="drawLeads()"><select id="fs" onchange="drawLeads()"><option value="">Todos los estados</option></select></div>
+<div class="card scroll"><table><thead><tr><th>Familia</th><th>Ciudad</th><th>Bebé</th><th>Nivel</th><th>Calif.</th><th>Estado de la cita</th><th>Origen</th></tr></thead><tbody id="leadRows"></tbody></table></div>
+<aside class="drawer" id="drawer"></aside>
+</section>
+
+<!-- BANDEJA -->
+<style>
+.inbox{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;min-height:540px}
+.conv{border:0;background:none;width:100%;text-align:left;padding:12px;border-radius:12px;display:grid;gap:2px;min-height:44px}
+.conv:hover,.conv.on{background:var(--pu2)}.conv small{color:var(--soft)}
+.chat{display:flex;flex-direction:column;min-height:540px;padding:0;overflow:hidden}
+.chathead{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.msgs{flex:1;padding:18px;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:460px;background:light-dark(#faf6fd,#1b1424)}
+.m{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14.5px;animation:pop .25s}
+.m.in{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.m.out{background:var(--pu);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.m.note{background:var(--am2);color:var(--am);align-self:center;font-size:13px;font-weight:700}
+.m small{display:block;opacity:.75;font-size:11.5px;margin-top:4px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:10px 18px 0}
+.quick button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13.5px;min-height:36px}
+.compose{display:flex;gap:8px;padding:12px 18px 16px}.compose input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px;min-height:44px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:860px){.inbox{grid-template-columns:1fr}}
+</style>
+<section id="v-bandeja" class="view hide">
+<div class="top"><div><h1>Bandeja de WhatsApp</h1><p>Un solo canal: WhatsApp Cloud API. Escribe como si fueras la mamá y mira responder al agente.</p></div></div>
+<div class="inbox">
+<div class="card" style="padding:8px" id="convs"></div>
+<div class="card chat"><div class="chathead"><div><b id="cName"></b> <span class="pill p-pu">Agente IA atendiendo</span></div><button class="btn alt" onclick="takeOver()">Tomar conversación</button></div>
+<div class="msgs" id="msgs"></div>
+<div class="quick" id="quick"></div>
+<form class="compose" onsubmit="send(event)"><input id="txt" placeholder="Escribe como la familia…" autocomplete="off"><button class="btn">Enviar</button></form></div>
+</div>
+</section>
+
+<!-- CITAS -->
+<style>
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;min-height:380px}
+.col.over{outline:3px dashed var(--pu)}
+.col h3{font-size:14px;display:flex;justify-content:space-between;padding:4px 4px 10px}
+.tk{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:grab;font-size:13.5px}
+.tk b{display:block;font-size:14px}.tk small{color:var(--soft)}
+</style>
+<section id="v-citas" class="view hide">
+<div class="top"><div><h1>Citas de orientación</h1><p>Arrastra una tarjeta para cambiar su estado; el dashboard se actualiza solo.</p></div></div>
+<div class="kanban" id="kanban"></div>
+</section>
+
+<!-- LLAMADAS -->
+<style>
+.calls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.call{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.tr{display:grid;gap:8px;margin-top:12px;font-size:14.5px}
+.tr p{margin:0;padding:8px 12px;border-radius:12px;animation:pop .25s}.tr .a{background:var(--pu2)}.tr .h{background:var(--bg);border:1px solid var(--line)}
+.wave{display:flex;gap:3px;align-items:center;height:34px;margin-top:8px}.wave i{flex:1;background:var(--pu);border-radius:3px;opacity:.6;animation:w 1s infinite alternate}
+@keyframes w{to{transform:scaleY(.3)}}
+@media(max-width:860px){.calls{grid-template-columns:1fr}}
+</style>
+<section id="v-llamadas" class="view hide">
+<div class="top"><div><h1>Llamadas de Sofía</h1><p>Voz propia: troncal SIP + Whisper + Qwen3 + Qwen3-TTS. Respuesta promedio: 0,8 s.</p></div></div>
+<div class="calls">
+<div class="card"><h3>Agenda de hoy</h3><div id="callList"></div></div>
+<div class="card"><h3 id="trTitle">Elige una llamada para escucharla</h3><div class="wave hide" id="wave"></div><div class="tr" id="tr"></div></div>
+</div>
+</section>
+
+<!-- REACTIVACIÓN -->
+<style>
+.camp{display:grid;gap:8px}.prog{height:12px;background:var(--pu2);border-radius:99px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pu),var(--pk));transition:width .4s}
+</style>
+<section id="v-reactivacion" class="view hide">
+<div class="top"><div><h1>Reactivación automática</h1><p>El agente vuelve a contactar a quien no contestó o no asistió, sin quitarle tiempo al equipo.</p></div></div>
+<div class="grid g2" id="camps"></div>
+</section>
+
+<!-- CARTERA -->
+<style>
+.rcpt{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:14px;font-size:14px;margin:12px 0}
+.chk{display:grid;gap:6px;font-size:14px;margin:10px 0}.chk span::before{content:'✓ ';color:var(--gr);font-weight:900}.chk span.x::before{content:'✕ ';color:var(--pk)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section id="v-cartera" class="view hide">
+<div class="top"><div><h1>Cartera: pagos por validar</h1><p>Aquí no se cobra: el equipo de cartera confirma que cada abono o cuota reportada llegó de verdad.</p></div></div>
+<div class="grid g4" id="carKpis"></div>
+<div class="filters" style="margin-top:16px"><select id="cf" onchange="drawCar()"><option value="">Todos los estados</option><option>Por validar</option><option>Vencido</option><option>Al día</option><option>Validado</option><option>Rechazado</option></select><input id="cq" placeholder="Buscar familia" oninput="drawCar()"></div>
+<div class="card scroll"><table><thead><tr><th>Familia</th><th>Plan</th><th>Pago</th><th>Cuotas</th><th>Saldo</th><th>Próximo vencimiento</th><th>Estado</th><th></th></tr></thead><tbody id="carRows"></tbody></table></div>
+<aside class="drawer" id="carDrawer"></aside>
+</section>
+
+<!-- EQUIPO -->
+<style>
+.form{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.form label{font-size:12.5px;color:var(--soft);font-weight:700;display:grid;gap:4px}
+.form input,.form select{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px}
+.perm td,.perm th{text-align:center}.perm td:first-child,.perm th:first-child{text-align:left}
+@media(max-width:860px){.form{grid-template-columns:1fr 1fr}}
+</style>
+<section id="v-equipo" class="view hide">
+<div class="top"><div><h1>Equipo</h1><p>La dueña crea usuarios, les asigna rol, reparto de leads y meta del mes.</p></div></div>
+<div class="card"><h3 style="margin-bottom:12px">Crear usuario</h3><form class="form" id="newUser"><label>Nombre<input id="uN" required placeholder="Nombre y apellido"></label><label>Correo<input id="uE" type="email" required placeholder="correo@famyhub.app"></label><label>Rol<select id="uR"><option>Setter</option><option>Closer</option><option>Cartera</option><option>Admin</option></select></label><label>Reparto de leads<input id="uP" type="number" min="0" max="100" value="20"></label><label>Meta del mes<input id="uM" type="number" min="0" value="40"></label><button class="btn">Crear</button></form><p id="uMsg" style="margin:10px 0 0;font-size:14px;color:var(--gr);font-weight:700"></p></div>
+<div class="card scroll" style="margin-top:16px"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Reparto</th><th>Meta</th><th>Avance</th><th>Estado</th></tr></thead><tbody id="team"></tbody></table></div>
+<div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">Qué ve cada rol</h3><table class="perm" id="perm"></table></div>
+</section>
+
+<!-- NEGOCIO -->
+<section id="v-negocio" class="view hide">
+<div class="top"><div><h1>Mi negocio</h1><p>Perfil de la dueña y configuración de FamyHub Learning</p></div></div>
+<div class="grid g2">
+<div class="card"><h3>Perfil</h3><dl class="kv"><dt>Nombre</dt><dd>Marcela Ortega</dd><dt>Rol</dt><dd>Dueña · ve y configura todo</dd><dt>Empresa</dt><dd>FamyHub Learning</dd><dt>Líneas de negocio</dt><dd>Orientaciones (familias) · FamyFest (stands)</dd><dt>Plan</dt><dd>Agentes IA · 10.000 min de voz</dd></dl></div>
+<div class="card"><h3>Canales y reglas</h3><dl class="kv"><dt>WhatsApp</dt><dd>1 número en Cloud API (con la app Business)</dd><dt>Voz</dt><dd>Troncal SIP · número visible</dd><dt>Horario de contacto</dt><dd>L–V 7:00 a. m.–7:00 p. m. · sáb. 8:00 a. m.–3:00 p. m.</dd><dt>Agendamiento</dt><dd>Ofrecer primero 0–2 días</dd><dt>Confirmación</dt><dd>Al agendar, 1 día antes, el día de la cita, 3 h y 15 min</dd></dl></div>
+<div class="card"><h3>Base de conocimiento del agente</h3><p style="color:var(--soft);font-size:14.5px">Lo que el cerebro central sabe del negocio:</p><ul style="font-size:14.5px;margin:8px 0 0;padding-left:20px"><li>Descripción del programa y etapas por edad</li><li>Guion de orientación y objeciones (precio, tiempo, idioma)</li><li>Planes, formas de pago y políticas de abono</li><li>Preguntas frecuentes de FamyFest para marcas</li></ul><button class="btn alt" style="margin-top:12px" onclick="this.textContent='Documento cargado ✓'">Subir documento</button></div>
+<div class="card"><h3>Integraciones</h3><dl class="kv"><dt>Meta Ads</dt><dd><span class="pill p-gr">Conectado</span></dd><dt>Google Meet</dt><dd><span class="pill p-gr">Conectado · valida asistencia</span></dd><dt>Google Calendar</dt><dd><span class="pill p-am">Pendiente</span></dd><dt>Datos anteriores</dt><dd>Importados desde el CRM actual</dd></dl></div>
+</div>
+</section>
+
+<!-- ORIENTACIONES MEET -->
+<style>
+.sess{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sess button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
+.sess button.on{border-color:var(--pu);background:var(--pu2);color:var(--pu)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13.5px}
+.how b{display:block;font-family:Nunito,Arial,sans-serif;font-size:15px;margin-bottom:2px}
+@media(max-width:860px){.how{grid-template-columns:1fr 1fr}}
+</style>
+<section id="v-orientaciones" class="view hide">
+<div class="top"><div><h1>Asistencia validada desde Google Meet</h1><p>Cada familia entra a la sala principal con el enlace que le llegó por WhatsApp. Meet avisa en vivo quién entró: eso ya cuenta como asistencia, y el panel sugiere a qué closer pasarla.</p></div><button class="btn" id="syncBtn" onclick="syncMeet()">Cerrar orientación</button></div>
+<div class="sess" id="sess"></div>
+<div class="grid g4" id="meetKpis"></div>
+<div class="card" style="margin-top:16px"><h3>En la sala principal ahora <span class="pill p-pk">En vivo</span></h3><div id="waiting"></div></div>
+<div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">Personas conectadas en Meet</h3><table><thead><tr><th>Nombre en Meet</th><th>Corresponde a</th><th>Cómo se identificó</th><th>Entró</th><th>Pasó a</th><th>Minutos</th><th>Resultado</th></tr></thead><tbody id="meetRows"></tbody></table></div>
+<div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">Inscritas que no se conectaron</h3><table><thead><tr><th>Familia</th><th>Confirmó</th><th>Qué hace el sistema</th></tr></thead><tbody id="noShow"></tbody></table></div>
+<div class="how"><div><b>1. Enlace por WhatsApp</b>La familia recibe el enlace de la sala principal; un paso previo registra su clic para saber quién es.</div><div><b>2. Entra a la sala principal</b>Meet avisa al panel en vivo: queda como Asistió.</div><div><b>3. Pasa con su closer</b>El panel sugiere el closer asignado o el de turno, y lo mueven a su sala.</div><div><b>4. Cierre</b>Quien no entró queda como No asistió y pasa a reactivación; el closer registra el resultado.</div></div>
+</section>
+
+<!-- CONEXIONES -->
+<style>
+.conn{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.conn small{display:block;color:var(--soft)}
+.dbf{display:grid;gap:10px;margin-top:10px}.dbf label{font-size:12.5px;color:var(--soft);font-weight:700;display:grid;gap:4px}
+.dbf input,.dbf select{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px}
+</style>
+<section id="v-conexiones" class="view hide">
+<div class="top"><div><h1>Conexiones</h1><p>Su base de datos sigue siendo el núcleo: el nuevo panel se conecta a ella y a las aplicaciones que ya usan.</p></div></div>
+<div class="grid g2">
+<div class="card"><h3>Base de datos actual</h3><p style="color:var(--soft);font-size:14.5px;margin:6px 0 0">Conectamos su Postgres (Supabase) con un usuario propio y permisos limitados. No se copian los datos a otro lado sin su permiso.</p>
+<form class="dbf" id="dbForm"><label>Tipo<select><option>Supabase (Postgres)</option><option>PostgreSQL</option><option>MySQL</option></select></label><label>Cadena de conexión<input placeholder="postgresql://usuario_panel@db.famyhub…:5432/postgres" autocomplete="off"></label><label>Modo<select id="dbMode"><option>Solo lectura: el panel lee su base</option><option>Sincronizar en ambos sentidos</option></select></label><button class="btn">Probar y conectar</button></form>
+<div id="dbOut"></div></div>
+<div class="card"><h3>Aplicaciones</h3><div id="apps"></div></div>
+</div>
+</section>
+
+<!-- CONFIGURAR AGENTE -->
+<style>
+.cfg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.cfgcol{display:grid;gap:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.row2 label,.fld{font-size:12.5px;color:var(--soft);font-weight:700;display:grid;gap:4px}
+.row2 input,.row2 select,.fld textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px;font-weight:400;color:var(--ink)}
+.fld textarea{min-height:84px;resize:vertical;font:15px/1.45 'Nunito Sans',Arial,sans-serif}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.tg input{width:22px;height:22px;accent-color:var(--pu);flex:none}
+.goal{border-top:1px solid var(--line);padding:10px 0}.goal summary{cursor:pointer;font-weight:700;min-height:32px}
+.modes{display:flex;gap:8px;margin:0 18px;padding-top:12px}.modes button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:700;min-height:40px}.modes button.on{background:var(--pu);color:#fff;border-color:var(--pu)}
+@media(max-width:960px){.cfg{grid-template-columns:1fr}}
+</style>
+<section id="v-agente" class="view hide">
+<div class="top"><div><h1>Configurar agente</h1><p>La base de conocimiento le dice qué saber; aquí se define cómo habla, qué busca en cada conversación y qué puede hacer. Todo se prueba antes de publicar.</p></div><div class="acts"><span class="pill p-am" id="draftPill">Borrador sin publicar</span><button class="btn" onclick="publishCfg(this)">Publicar cambios</button></div></div>
+<div class="cfg">
+<div class="cfgcol">
+<div class="card"><h3>Identidad y tono</h3><div class="row2"><label>Nombre del agente<input id="cName2" value="Sofía" oninput="dirty()"></label><label>Trato<select id="cTrato" onchange="dirty()"><option value="tu">De tú</option><option value="usted">De usted</option></select></label><label>Emojis<select id="cEmoji" onchange="dirty()"><option value="pocos">Pocos</option><option value="no">Ninguno</option></select></label><label>Largo de respuesta<select id="cLen" onchange="dirty()"><option>Corto (WhatsApp y voz)</option><option>Medio</option></select></label></div>
+<div class="fld" style="margin-top:10px">Cómo es y qué nunca hace<textarea oninput="dirty()">Cálida y clara, como una asesora de FamyHub que conoce a las familias. Nunca inventa precios ni promete resultados médicos; si preguntan algo de salud del bebé, sugiere consultarlo con su pediatra.</textarea></div></div>
+
+<div class="card"><h3>Dos modos, el mismo cerebro</h3><div class="grid g2" style="margin-top:10px"><div><b>Con familias</b><p style="font-size:14px;color:var(--soft);margin:4px 0 0">WhatsApp y llamadas. Vende la orientación, confirma, perfila. Solo ve los datos de esa familia.</p></div><div><b>Con el equipo</b><p style="font-size:14px;color:var(--soft);margin:4px 0 0">Panel. Responde con datos del negocio según el rol de quien pregunta.</p></div></div></div>
+
+<div class="card"><h3>Objetivo de cada conversación</h3><div id="goals"></div></div>
+
+<div class="card"><h3>Reglas del negocio</h3><div id="rules"></div></div>
+
+<div class="card"><h3>Lo que puede hacer (herramientas)</h3><div id="tools"></div></div>
+
+<div class="card"><h3>Ejemplos de buenas conversaciones</h3><p style="font-size:14px;color:var(--soft);margin:6px 0 8px">Chats reales de sus mejores setters, anonimizados. El agente imita su forma de responder.</p><div id="exs"></div><button class="btn alt" style="margin-top:10px" onclick="addEx()">Agregar desde la bandeja</button></div>
+</div>
+
+<div class="cfgcol" style="position:sticky;top:16px">
+<div class="card chat" style="min-height:520px"><div class="modes"><button class="on" data-m="fam" onclick="setMode('fam')">Probar como familia</button><button data-m="eq" onclick="setMode('eq')">Probar como equipo</button></div>
+<div class="msgs" id="tMsgs" style="max-height:360px;min-height:300px"></div><div class="quick" id="tQuick"></div>
+<form class="compose" onsubmit="tAsk(event)"><input id="tTxt" placeholder="Escribe para probar…" autocomplete="off"><button class="btn">Enviar</button></form></div>
+<div class="card"><h3>Pruebas antes de publicar</h3><p style="font-size:14px;color:var(--soft);margin:6px 0 0">30 conversaciones difíciles que se corren con cada cambio.</p><div class="prog"><i id="evBar"></i></div><p id="evOut" style="font-size:14px;margin:8px 0"></p><button class="btn alt" onclick="runEval(this)">Correr pruebas</button></div>
+</div>
+</div>
+</section>
+
+<!-- ASISTENTE -->
+<section id="v-asistente" class="view hide">
+<div class="top"><div><h1>Asistente central de FamyHub</h1><p>El mismo cerebro que atiende a las familias responde al equipo, con los datos del CRM y la base de conocimiento.</p></div></div>
+<div class="card chat" style="min-height:520px"><div class="msgs" id="aMsgs" style="max-height:420px"></div>
+<div class="quick" id="aQuick"></div>
+<form class="compose" onsubmit="ask(event)"><input id="aTxt" placeholder="Pregunta algo del negocio…" autocomplete="off"><button class="btn">Preguntar</button></form></div>
+</section>
+
+<!-- CONSUMO -->
+<section id="v-consumo" class="view hide">
+<div class="top"><div><h1>Consumo y costo por resultado</h1><p>Lo que ve el panel maestro de cada negocio · diciembre</p></div></div>
+<div class="grid g4" id="cons"></div>
+<div class="card" style="margin-top:16px"><h3>Costo por etapa del embudo</h3><div class="bars" id="costBars"></div></div>
+</section>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const views=[['dashboard','Dashboard'],['leads','Leads'],['bandeja','Bandeja WhatsApp',3],['citas','Citas'],['orientaciones','Orientaciones (Meet)'],['llamadas','Llamadas IA'],['reactivacion','Reactivación'],['cartera','Cartera',4],['equipo','Equipo'],['asistente','Asistente IA'],['agente','Configurar agente'],['consumo','Consumo'],['conexiones','Conexiones'],['negocio','Mi negocio']];
+const ROLES={duena:{n:'Marcela Ortega',r:'Dueña',v:views.map(x=>x[0])},setter:{n:'Ana Ruiz',r:'Setter',v:['dashboard','leads','bandeja','citas','orientaciones','llamadas','reactivacion','asistente']},closer:{n:'Jorge Salas',r:'Closer',v:['dashboard','leads','citas','orientaciones','cartera','asistente']},cartera:{n:'Luisa Fernández',r:'Cartera',v:['cartera','bandeja','leads','asistente']}};
+let role='duena';
+$('#side').insertAdjacentHTML('beforeend',`<label style="font-size:12.5px;color:var(--soft);font-weight:700;padding:0 10px">Ver como<select id="roleSel" style="display:block;width:100%;margin:4px 0 10px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);font-size:15px;min-height:40px"><option value="duena">Dueña (líder)</option><option value="setter">Setter</option><option value="closer">Closer</option><option value="cartera">Cartera</option></select></label>`+views.map(([id,n,b])=>`<button class="nav" data-v="${id}">${n}${b?`<b>${b}</b>`:''}</button>`).join('')+'<div class="who" id="who"></div>');
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function setRole(r){role=r;const R=ROLES[r];document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('hide',!R.v.includes(b.dataset.v)));$('#who').innerHTML=`${R.n} · ${R.r}<br>FamyHub Learning`;$('#roleSel').value=r;const cur=location.hash.slice(1);go(R.v.includes(cur)?cur:R.v[0])}
+$('#roleSel').onchange=e=>setRole(e.target.value);
+function go(v){if(!views.some(x=>x[0]===v)||!ROLES[role].v.includes(v))v=ROLES[role].v[0];document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+v));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)}
+window.go=go;window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+const ST=['Agendada','Confirmada','Asistió','No asistió','Venta'];
+const names=[['Laura Gómez','Bogotá',8,'Meta Ads'],['Camila Pérez','Medellín',14,'Formulario web'],['Daniela Rojas','Cali',5,'WhatsApp'],['Valentina Torres','Barranquilla',11,'Meta Ads'],['Mariana López','Cartagena',3,'Formulario web'],['Sofía Herrera','Bucaramanga',18,'Meta Ads'],['Paula Castro','Pereira',9,'WhatsApp'],['Natalia Vargas','Bogotá',2,'Formulario web'],['Andrea Muñoz','Cali',15,'Meta Ads'],['Carolina Díaz','Medellín',7,'WhatsApp'],['Juliana Ortiz','Manizales',12,'Meta Ads'],['Isabel Mendoza','Santa Marta',4,'Formulario web'],['Diana Patiño','Bogotá',10,'Meta Ads'],['Lorena Silva','Cúcuta',6,'WhatsApp'],['Mónica Reyes','Ibagué',16,'Formulario web'],['Tatiana Ríos','Neiva',1,'Meta Ads']];
+const leads=names.map((n,i)=>({id:i,name:n[0],city:n[1],baby:n[2],ch:n[3],lvl:[1,2,2,3,1,4,2,3][i%8],cal:['AA','A','AAA','A','AA','A','AAA','AA'][i%8],st:ST[[0,1,1,2,0,3,1,4,0,2,1,0,3,1,2,0][i]],day:['Hoy 10:00','Hoy 3:00 p. m.','Mañana 10:00','Mañana 11:00','Hoy 5:00 p. m.','Ayer 7:00 p. m.','Mañana 4:00 p. m.','Mié 11:00','Hoy 6:00 p. m.','Ayer 10:00','Mañana 3:00 p. m.','Mié 10:00','Ayer 4:00 p. m.','Mañana 10:00','Ayer 11:00','Hoy 7:00 p. m.'][i]}));
+const pillSt=s=>({Agendada:'p-pu',Confirmada:'p-am','Asistió':'p-gr','No asistió':'p-pk',Venta:'p-gr'}[s]);
+
+/* Dashboard */
+const days=[['Lunes',22,14,8],['Martes',26,18,9],['Miércoles',31,21,11],['Jueves',28,19,10],['Viernes',24,15,7]];
+function drawDash(){
+ const cnt=s=>leads.filter(l=>l.st===s).length;
+ const prog=days.reduce((a,d)=>a+d[1],0),conf=days.reduce((a,d)=>a+d[2],0),asis=days.reduce((a,d)=>a+d[3],0)+cnt('Asistió')+cnt('Venta');
+ const k=[['Programadas',prog,'+18 vs. semana pasada','up'],['Confirmadas',conf+cnt('Confirmada'),Math.round((conf+cnt('Confirmada'))/prog*100)+' % de las programadas','up'],['Asistieron',asis,Math.round(asis/prog*100)+' % · antes 8 %','up'],['Ventas',cnt('Venta')+6,'costo por venta $38.400','up']];
+ $('#kpis').innerHTML=k.map(x=>`<div class="card kpi"><small>${x[0]}</small><div>${x[1]}</div><span class="${x[3]}">${x[2]}</span></div>`).join('');
+ const mx=Math.max(...days.map(d=>d[1]));
+ $('#dayBars').innerHTML=days.map(d=>`<div class="bar"><span>${d[0]}</span><div class="track"><i style="width:${d[1]/mx*100}%;background:var(--line)"></i><i style="width:${d[2]/mx*100}%;background:#c99ae6"></i><i style="width:${d[3]/mx*100}%;background:var(--pu)"></i></div><b style="text-align:right">${d[3]}/${d[1]}</b></div>`).join('');
+ const ant=[['Mismo día',41],['1 día',38],['2 días',33],['3+ días',12]];
+ $('#antBars').innerHTML=ant.map(a=>`<div class="bar"><span>${a[0]}</span><div class="track"><i style="width:${a[1]/45*100}%;background:${a[1]<20?'var(--pk)':'var(--pu)'}"></i></div><b style="text-align:right">${a[1]} %</b></div>`).join('');
+ const hrs=['9:00','11:00','3:00 p. m.','5:00 p. m.','7:00 p. m.'],h=[[22,30,35,28,18],[38,41,36,44,31],[29,26,40,33,24],[18,22,25,20,15],[34,39,42,37,28]];
+ $('#heat').innerHTML='<div></div>'+['Lun','Mar','Mié','Jue','Vie'].map(d=>`<div style="color:var(--soft);font-weight:700">${d}</div>`).join('')+hrs.map((t,i)=>`<div style="color:var(--soft);text-align:left">${t}</div>`+h[i].map(v=>`<div style="background:color-mix(in srgb,var(--pu) ${Math.round(v/45*85)}%,transparent);color:${v>30?'#fff':'inherit'};font-weight:700">${v}%</div>`).join('')).join('');
+ $('#live').innerHTML=[['Llamadas de confirmación','46 de 87'],['Contestadas','31'],['Confirmaron por voz','24'],['Reagendadas en la llamada','5'],['Recordatorios de 15 min','62 enviados'],['Mensajes de WhatsApp','214']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+}
+
+/* Leads */
+$('#fs').insertAdjacentHTML('beforeend',ST.map(s=>`<option>${s}</option>`).join(''));
+function drawLeads(){const q=$('#q').value.toLowerCase(),f=$('#fs').value;
+ $('#leadRows').innerHTML=leads.filter(l=>(!f||l.st===f)&&(l.name+l.city).toLowerCase().includes(q)).map(l=>`<tr style="cursor:pointer" onclick="openLead(${l.id})"><td><b>${esc(l.name)}</b></td><td>${esc(l.city)}</td><td>${l.baby} meses</td><td><span class="pill p-pu">Nivel ${l.lvl}</span></td><td>${l.cal}</td><td><span class="pill ${pillSt(l.st)}">${l.st}</span></td><td>${l.ch}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--soft)">Sin resultados</td></tr>'}
+window.drawLeads=drawLeads;
+window.openLead=id=>{const l=leads[id];$('#drawer').innerHTML=`<button class="btn alt" style="float:right" onclick="document.getElementById('drawer').classList.remove('open')">Cerrar</button><h2>${esc(l.name)}</h2><p style="color:var(--soft)">${esc(l.city)} · orientación ${l.day}</p><dl class="kv"><dt>Estado de la cita</dt><dd>${l.st}</dd><dt>Nivel de triaje</dt><dd>Nivel ${l.lvl} · lo asignó el agente IA</dd><dt>Calificación</dt><dd>${l.cal}</dd><dt>Edad del bebé</dt><dd>${l.baby} meses</dd><dt>Quién escribe</dt><dd>Mamá</dd><dt>Red de apoyo</dt><dd>Abuela en casa</dd><dt>Interés</dt><dd>Idiomas y rutinas diarias</dd><dt>Origen</dt><dd>${l.ch} · todo por WhatsApp Cloud API</dd></dl><h3>Historial</h3><p style="font-size:14px;color:var(--soft)">Agente IA confirmó por WhatsApp · Sofía llamó y la familia confirmó por voz · recordatorio de 15 min programado</p><button class="btn" onclick="go('bandeja')">Abrir conversación</button>`;$('#drawer').classList.add('open')};
+window.callSel=()=>{const btn=event.target;btn.textContent='Sofía llamando a 6 familias…';setTimeout(()=>btn.textContent='Listo: 4 contestaron, 3 confirmaron',2200)};
+
+/* Bandeja */
+const convs=[{n:'Laura Gómez',p:'¿Qué edad tiene tu bebé?',msgs:[['out','¡Hola, Laura! 😊 Gracias por agendar tu orientación de FamyHub Learning para hoy a las 10:00 a. m. ¿Me confirmas tu asistencia?'],['in','Hola, sí, ahí estaré'],['out','¡Qué bien! Para preparar la sesión, ¿qué edad tiene tu bebé?']]},{n:'Camila Pérez',p:'Me queda difícil hoy',msgs:[['out','¡Hola, Camila! Te recuerdo tu orientación de hoy a las 3:00 p. m. ¿Sigues disponible?'],['in','Me queda difícil hoy']]},{n:'Daniela Rojas',p:'¿Cuánto cuesta?',msgs:[['in','Hola, vi el anuncio, ¿cuánto cuesta el programa?']]}];
+let cur=0,human=false;
+function drawConvs(){$('#convs').innerHTML=convs.map((c,i)=>`<button class="conv ${i===cur?'on':''}" onclick="pick(${i})"><b>${esc(c.n)}</b><small>${esc(c.p)}</small></button>`).join('')}
+function drawMsgs(){const c=convs[cur];$('#cName').textContent=c.n;$('#msgs').innerHTML=c.msgs.map(m=>`<div class="m ${m[0]}">${esc(m[1])}${m[0]==='out'?'<small>Agente IA</small>':''}</div>`).join('');$('#msgs').scrollTop=1e5;$('#quick').innerHTML=['Sí, confirmo','Tiene 8 meses','¿Cuánto cuesta?','Me queda difícil hoy','¿Qué es FamyHub?'].map(t=>`<button type="button" onclick="say(this.textContent)">${t}</button>`).join('')}
+window.pick=i=>{cur=i;human=false;drawConvs();drawMsgs()};
+window.takeOver=()=>{human=true;convs[cur].msgs.push(['note',ROLES[role].n+' tomó la conversación · el agente queda en pausa']);drawMsgs()};
+function reply(t){t=t.toLowerCase();
+ if(/cuest|precio|valor|caro/.test(t))return'El valor depende del plan y lo revisamos juntas en la orientación, donde también ves si se ajusta a la rutina de tu bebé. Hay opción de contado o a crédito. ¿Te reservo un espacio mañana a las 10:00 a. m. o a las 4:00 p. m.?';
+ if(/mes|año|edad/.test(t))return'¡Gracias! A esa edad tu bebé está explorando muchísimo. En la orientación te mostramos rutinas de 10 a 20 minutos diarios pensadas para esa etapa. Quedó anotado ✅';
+ if(/difícil|no puedo|cambiar|otro día|reagend/.test(t))return'Tranquila, lo cambiamos. Tengo mañana a las 10:00 a. m., mañana a las 4:00 p. m. o el miércoles a las 11:00 a. m. ¿Cuál te sirve?';
+ if(/mañana|miércoles|10|4|11/.test(t))return'¡Listo! Quedó reagendada tu orientación. Te escribo un día antes y 3 horas antes para recordártela 😊';
+ if(/s[ií]|confirm|ahí|claro/.test(t))return'¡Perfecto, quedó confirmada! Te enviaré el enlace 15 minutos antes de empezar.';
+ if(/qué es|famyhub|programa/.test(t))return'FamyHub Learning es un programa de estimulación temprana en formato escuela en casa, guiado por especialistas en neurodesarrollo: rutinas cortas y hasta cuatro idiomas. ¿Qué edad tiene tu bebé?';
+ return'Gracias por escribir. Te ayudo con tu orientación: puedo confirmarla, cambiarla de horario o contarte más del programa.'}
+window.say=t=>{$('#txt').value=t;send()};
+window.send=e=>{e&&e.preventDefault();const t=$('#txt').value.trim();if(!t)return;$('#txt').value='';const c=convs[cur];c.msgs.push(['in',t]);c.p=t;drawConvs();drawMsgs();if(human)return;
+ const typing=document.createElement('div');typing.className='m out';typing.textContent='Escribiendo…';$('#msgs').append(typing);$('#msgs').scrollTop=1e5;
+ setTimeout(()=>{c.msgs.push(['out',reply(t)]);if(/s[ií]|confirm/.test(t.toLowerCase())){const l=leads.find(x=>x.name===c.n);if(l&&l.st==='Agendada'){l.st='Confirmada';drawAll()}}drawMsgs()},900)};
+
+/* Citas kanban */
+function drawKanban(){$('#kanban').innerHTML=ST.map(s=>`<div class="col" data-s="${s}"><h3>${s}<span class="pill ${pillSt(s)}">${leads.filter(l=>l.st===s).length}</span></h3>${leads.filter(l=>l.st===s).map(l=>`<div class="tk" draggable="true" data-id="${l.id}"><b>${esc(l.name)}</b><small>${l.day} · Nivel ${l.lvl} · ${l.cal}</small></div>`).join('')}</div>`).join('');
+ document.querySelectorAll('.tk').forEach(t=>t.ondragstart=e=>e.dataTransfer.setData('text',t.dataset.id));
+ document.querySelectorAll('.col').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');c.ondrop=e=>{e.preventDefault();leads[+e.dataTransfer.getData('text')].st=c.dataset.s;drawAll()}})}
+
+/* Llamadas */
+const calls=[{n:'Camila Pérez',t:'Confirmación',r:'Reagendó',s:[['a','Hola, Camila, te habla Sofía de FamyHub Learning. Te llamo por tu orientación de hoy a las 3 de la tarde. ¿Sigues disponible?'],['h','Ay, hoy no puedo, tengo cita médica.'],['a','Entiendo, no te preocupes. Tengo mañana a las 10 de la mañana o a las 4 de la tarde. ¿Cuál prefieres?'],['h','Mañana a las 4.'],['a','Listo, quedó para mañana a las 4. Te enviaré un recordatorio por WhatsApp. ¡Que estés muy bien!']]},{n:'Laura Gómez',t:'Recordatorio 15 min',r:'Confirmó',s:[['a','Hola, Laura, te habla Sofía. Tu orientación empieza en 15 minutos; te acabo de enviar el enlace por WhatsApp.'],['h','Sí, ya lo vi, gracias.'],['a','¡Perfecto! Te esperamos.']]},{n:'Sofía Herrera',t:'Reactivación',r:'Nueva cita',s:[['a','Hola, Sofía, te habla Sofía de FamyHub. Vimos que no pudiste entrar a la orientación de ayer. ¿Quieres que te busque otro horario?'],['h','Sí, se me cruzó algo con el bebé.'],['a','Es normal. ¿Te sirve el miércoles a las 11 de la mañana?'],['h','Sí, perfecto.'],['a','Quedó agendada. Te escribo un día antes para recordártela.']]}];
+$('#callList').innerHTML=calls.map((c,i)=>`<div class="call"><div><b>${c.n}</b><br><small style="color:var(--soft)">${c.t}</small></div><span class="pill p-gr">${c.r}</span><button class="btn alt" onclick="play(${i})">Escuchar</button></div>`).join('');
+$('#wave').innerHTML=Array.from({length:40},(_,i)=>`<i style="height:${20+Math.abs(Math.sin(i*1.7))*80}%;animation-delay:${(i%7)*.1}s"></i>`).join('');
+let timer;window.play=i=>{clearInterval(timer);const c=calls[i];$('#trTitle').textContent=`${c.t} · ${c.n}`;$('#tr').innerHTML='';$('#wave').classList.remove('hide');let k=0;
+ const step=()=>{if(k>=c.s.length){clearInterval(timer);$('#wave').classList.add('hide');$('#tr').insertAdjacentHTML('beforeend',`<p class="h" style="font-weight:700">Resultado: ${c.r}. El estado de la cita se actualizó solo.</p>`);return}const[w,t]=c.s[k++];$('#tr').insertAdjacentHTML('beforeend',`<p class="${w}"><b>${w==='a'?'Sofía':'Familia'}:</b> ${esc(t)}</p>`)};step();timer=setInterval(step,1500)};
+
+/* Reactivación */
+const camps=[['No asistieron','Llamada + WhatsApp para reagendar',48],['No contestaron','3 intentos en horarios distintos',63],['Seguimiento sin abono','Mensaje del closer con nueva fecha',21],['Leads sin gestión','Primer contacto del agente',84]];
+$('#camps').innerHTML=camps.map((c,i)=>`<div class="card camp"><h3>${c[0]}</h3><p style="margin:0;color:var(--soft)">${c[1]} · ${c[2]} familias</p><div class="prog"><i id="pg${i}"></i></div><p style="margin:0;font-size:14px" id="pr${i}">Lista para lanzar</p><button class="btn" onclick="runCamp(${i},${c[2]},this)">Lanzar campaña</button></div>`).join('');
+window.runCamp=(i,n,b)=>{b.disabled=true;let d=0;const t=setInterval(()=>{d=Math.min(n,d+Math.ceil(n/12));$('#pg'+i).style.width=d/n*100+'%';$('#pr'+i).textContent=`${d} de ${n} contactadas · ${Math.round(d*.42)} respondieron · ${Math.round(d*.18)} nuevas citas`;if(d>=n){clearInterval(t);b.textContent='Campaña terminada'}},350)};
+
+/* Cartera */
+const fmt=n=>'$'+n.toLocaleString('es-CO');
+const car=[['Natalia Vargas','Plan anual','Crédito',3,12,4950000,'15 dic','Por validar',[412500,'Bancolombia','Transferencia','REF 88213',true]],['Valentina Torres','Plan semestral','Contado',1,1,0,'—','Validado',null],['Carolina Díaz','Plan anual','Crédito',5,12,3850000,'12 dic','Por validar',[550000,'Nequi','Transferencia','REF 10294',false]],['Mónica Reyes','Plan anual','Crédito',2,12,5500000,'5 dic','Vencido',null],['Juliana Ortiz','Plan semestral','Crédito',2,6,2200000,'20 dic','Al día',null],['Lorena Silva','Plan anual','Crédito',1,12,6050000,'1 dic','Vencido',null],['Paula Castro','Plan semestral','Crédito',4,6,1100000,'18 dic','Por validar',[550000,'Davivienda','Consignación','REF 55120',true]],['Isabel Mendoza','Plan anual','Crédito',7,12,2750000,'22 dic','Al día',null],['Diana Patiño','Plan anual','Abono inicial',0,12,6600000,'14 dic','Por validar',[300000,'Bancolombia','Transferencia','REF 77340',true]]].map((r,i)=>({id:i,n:r[0],plan:r[1],pay:r[2],paid:r[3],tot:r[4],saldo:r[5],due:r[6],st:r[7],rc:r[8]}));
+let recaudo=8400000;
+const pillCar=s=>({'Por validar':'p-am',Vencido:'p-pk','Al día':'p-pu',Validado:'p-gr',Rechazado:'p-pk'}[s]);
+function drawCar(){const by=s=>car.filter(c=>c.st===s);
+ $('#carKpis').innerHTML=[['Por validar',by('Por validar').length,fmt(by('Por validar').reduce((a,c)=>a+c.rc[0],0))+' reportados'],['Vencidas',by('Vencido').length,'pasaron su fecha sin pago reportado'],['Al día',by('Al día').length+by('Validado').length,'sin pendientes'],['Recaudo validado',fmt(recaudo),'en diciembre']].map(x=>`<div class="card kpi"><small>${x[0]}</small><div style="font-size:28px">${x[1]}</div><span style="color:var(--soft)">${x[2]}</span></div>`).join('');
+ const f=$('#cf').value,q=$('#cq').value.toLowerCase();
+ $('#carRows').innerHTML=car.filter(c=>(!f||c.st===f)&&c.n.toLowerCase().includes(q)).map(c=>`<tr><td><b>${esc(c.n)}</b></td><td>${c.plan}</td><td>${c.pay}</td><td>${c.paid}/${c.tot}</td><td style="white-space:nowrap">${fmt(c.saldo)}</td><td>${c.due}</td><td><span class="pill ${pillCar(c.st)}">${c.st}</span></td><td>${c.st==='Por validar'?`<button class="btn" style="min-height:36px;padding:6px 12px" onclick="openPay(${c.id})">Revisar</button>`:c.st==='Vencido'?`<button class="btn alt" style="min-height:36px;padding:6px 12px" onclick="remind(${c.id},this)">Recordar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" style="color:var(--soft)">Sin resultados</td></tr>';
+ document.querySelector('.nav[data-v=cartera] b').textContent=by('Por validar').length}
+window.drawCar=drawCar;
+window.openPay=id=>{const c=car[id],r=c.rc;const cuota=Math.round(c.saldo/(c.tot-c.paid||1)/50000)*50000;
+ $('#carDrawer').innerHTML=`<button class="btn alt" style="float:right" onclick="document.getElementById('carDrawer').classList.remove('open')">Cerrar</button><h2>${esc(c.n)}</h2><p style="color:var(--soft)">${c.plan} · ${c.pay} · cuota ${c.paid+1} de ${c.tot}</p><div class="rcpt"><b>Comprobante reportado por WhatsApp</b><br>${r[1]} · ${r[2]}<br>${r[3]} · 10 dic, 4:12 p. m.<br>Valor: <b>${fmt(r[0])}</b></div><b>Revisión</b><div class="chk"><span>El nombre del titular coincide con la familia</span><span>La fecha es posterior a la última cuota</span><span class="${r[4]?'':'x'}">${r[4]?'El valor aparece en el extracto del banco':'El valor no aparece todavía en el extracto'}</span></div><div class="acts"><button class="btn" onclick="valPay(${id},true)">Validar pago</button><button class="btn alt" onclick="valPay(${id},false)">Rechazar</button></div><p style="font-size:13.5px;color:var(--soft);margin-top:12px">Al validar, el agente le confirma el pago a la familia por WhatsApp y el closer ve el abono en la ficha del lead.</p>`;$('#carDrawer').classList.add('open')};
+window.valPay=(id,ok)=>{const c=car[id];if(ok){c.st='Validado';c.paid++;c.saldo=Math.max(0,c.saldo-c.rc[0]);recaudo+=c.rc[0]}else c.st='Rechazado';$('#carDrawer').classList.remove('open');drawCar()};
+window.remind=(id,b)=>{b.textContent='Agente avisó por WhatsApp';b.disabled=true};
+
+/* Equipo */
+const team=[['Ana Ruiz','Setter',35,60,48],['Carlos Mejía','Setter',35,60,41],['Paola Gil','Setter',30,50,37],['Jorge Salas','Closer',0,20,11],['Liliana Mora','Closer',0,20,9],['Andrés Rojas','Closer',0,15,6],['Luisa Fernández','Cartera',0,0,0],['Marcela Ortega','Dueña',0,0,0]];
+function drawTeam(){$('#team').innerHTML=team.map(t=>`<tr><td><b>${esc(t[0])}</b></td><td><span class="pill ${t[1]==='Setter'?'p-pu':t[1]==='Closer'?'p-gr':t[1]==='Cartera'?'p-am':'p-pk'}">${esc(t[1])}</span></td><td>${t[1]==='Setter'?t[2]+' %':'—'}</td><td>${t[3]?t[3]+(t[1]==='Closer'?' ventas':' asistencias'):'—'}</td><td>${t[3]?`<div class="track" style="width:120px;height:12px;display:inline-block;vertical-align:middle"><i style="width:${Math.min(100,t[4]/t[3]*100)}%;background:var(--pu)"></i></div> ${t[4]}`:'—'}</td><td><span class="pill p-gr">Activo</span></td></tr>`).join('')}
+$('#newUser').onsubmit=e=>{e.preventDefault();const n=$('#uN').value.trim(),r=$('#uR').value;if(!n)return;team.splice(team.length-1,0,[n,r,+$('#uP').value||0,r==='Setter'||r==='Closer'?+$('#uM').value||0:0,0]);drawTeam();$('#uMsg').textContent=`${n} fue creado como ${r}. Recibirá una invitación en ${$('#uE').value}.`;e.target.reset()};
+const mods=views.filter(v=>v[0]!=='negocio');
+$('#perm').innerHTML='<tr><th>Módulo</th>'+['Dueña','Setter','Closer','Cartera'].map(r=>`<th>${r}</th>`).join('')+'</tr>'+mods.map(m=>`<tr><td>${m[1]}</td>${['duena','setter','closer','cartera'].map(r=>`<td>${ROLES[r].v.includes(m[0])?'<span class="up" style="font-weight:900">Sí</span>':'<span style="color:var(--soft)">—</span>'}</td>`).join('')}</tr>`).join('');
+
+/* Orientaciones Meet */
+const L=n=>leads.find(l=>l.name===n);
+const closers=['Jorge Salas','Liliana Mora','Andrés Rojas'];let turn=0;
+const sessions=[{t:'Hoy 10:00 a. m.',code:'meet.google.com/fhl-orie-ntac',ins:['Laura Gómez','Mariana López','Andrea Muñoz','Camila Pérez','Tatiana Ríos','Natalia Vargas','Isabel Mendoza'],ppl:[['Laura Gómez','Laura Gómez','Clic en su enlace de WhatsApp','10:01',52,'Jorge Salas'],['Mariana L.','Mariana López','Nombre en Meet','10:04',47,'Liliana Mora'],['Invitado (+57 ··· 4411)','Andrea Muñoz','Teléfono','10:06',38,'Jorge Salas'],['iPhone de Camila','Camila Pérez','Nombre parcial','10:20',9,''],['Tati R','','Sin coincidencia','10:12',41,'Liliana Mora']],wait:[['Isabel Mendoza','10:09',3,'Andrés Rojas']],done:false},{t:'Hoy 3:00 p. m.',code:'meet.google.com/fhl-orie-ntac',ins:['Paula Castro','Juliana Ortiz','Diana Patiño'],ppl:[['Paula Castro','Paula Castro','Clic en su enlace de WhatsApp','3:02',55,'Jorge Salas'],['Juliana O','Juliana Ortiz','Nombre en Meet','3:05',44,'Liliana Mora']],wait:[],done:false}];
+let si=0;
+function drawMeet(){const S=sessions[si];
+ $('#sess').innerHTML=sessions.map((x,i)=>`<button class="${i===si?'on':''}" onclick="pickS(${i})">${x.t}<br><small style="font-weight:400;color:var(--soft)">Sala principal · ${x.code}</small></button>`).join('');
+ const att=S.ppl.filter(p=>p[5]).length,unm=S.ppl.filter(p=>!p[1]).length;
+ $('#meetKpis').innerHTML=[['Inscritas',S.ins.length,'con cita confirmada'],['Entraron a la sala principal',S.ppl.length+S.wait.length,Math.round((S.ppl.length+S.wait.length)/S.ins.length*100)+' % de las inscritas · cuentan como asistidas'],['Atendidas por un closer',att,'pasaron a la sala de su closer'],['En espera ahora',S.wait.length,unm?unm+' sin identificar':'nadie sin identificar']].map(x=>`<div class="card kpi"><small>${x[0]}</small><div style="font-size:30px">${x[1]}</div><span style="color:var(--soft)">${x[2]}</span></div>`).join('');
+ $('#waiting').innerHTML=S.wait.length?S.wait.map((w,k)=>`<div class="conn"><div><b>${esc(w[0])}</b><small>Entró ${w[1]} · esperando ${w[2]} min · su closer asignado: ${esc(w[3])}</small></div><div class="acts"><select id="cl${k}" style="border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);min-height:44px">${closers.map(c=>`<option ${c===w[3]?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn" onclick="moveTo(${k})">Pasar a su sala</button></div></div>`).join(''):'<p style="color:var(--soft);margin:8px 0 0">Nadie esperando: todas las familias ya están con su closer.</p>';
+ const free=S.ins.filter(n=>!S.ppl.some(p=>p[1]===n)&&!S.wait.some(w=>w[0]===n));
+ $('#meetRows').innerHTML=S.ppl.map((p,k)=>`<tr><td><b>${esc(p[0])}</b></td><td>${p[1]?esc(p[1]):`<select onchange="assign(${k},this.value)" style="border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card)"><option value="">Asignar a…</option>${free.map(n=>`<option>${esc(n)}</option>`).join('')}</select>`}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[5]?'Sala de '+esc(p[5].split(' ')[0]):'Solo sala principal'}</td><td>${p[4]?p[4]+' min':'en curso'}</td><td>${!p[1]?'<span class="pill p-am">Asignar</span>':p[5]?'<span class="pill p-gr">Asistió · atendida</span>':'<span class="pill p-am">Asistió · se fue sin closer</span>'}</td></tr>`).join('');
+ $('#noShow').innerHTML=free.map(n=>`<tr><td><b>${esc(n)}</b></td><td>Sí, por WhatsApp</td><td>${S.done?'Marcada No asistió · Sofía la llama para reagendar':'Se marcará al cerrar la orientación'}</td></tr>`).join('')||'<tr><td colspan="3" style="color:var(--soft)">Todas entraron</td></tr>'}
+window.pickS=i=>{si=i;drawMeet()};
+window.assign=(k,n)=>{if(!n)return;const p=sessions[si].ppl[k];p[1]=n;p[2]='Asignado a mano';const l=L(n);if(l)l.st='Asistió';drawAll();drawMeet()};
+window.moveTo=k=>{const S=sessions[si],w=S.wait.splice(k,1)[0],c=$('#cl'+k).value;S.ppl.push([w[0],w[0],'Clic en su enlace de WhatsApp',w[1],0,c]);const l=L(w[0]);if(l)l.st='Asistió';drawAll();drawMeet()};
+function applyMeet(){const S=sessions[si];S.ppl.forEach(p=>{const l=L(p[1]);if(l)l.st='Asistió'});S.ins.filter(n=>!S.ppl.some(p=>p[1]===n)&&!S.wait.some(w=>w[0]===n)).forEach(n=>{const l=L(n);if(l&&l.st!=='Asistió')l.st='No asistió'});drawAll()}
+window.syncMeet=()=>{const b=$('#syncBtn');b.textContent='Cerrando la orientación con los datos de Meet…';b.disabled=true;setTimeout(()=>{sessions[si].done=true;applyMeet();drawMeet();b.textContent='Listo ✓ · el panel se actualizó';setTimeout(()=>{b.textContent='Cerrar orientación';b.disabled=false},2500)},1400)};
+
+/* Conexiones */
+const apps=[['WhatsApp Cloud API','Único canal de mensajes y llamadas por WhatsApp',true],['Google Meet','Lee la asistencia de cada orientación',true],['Google Calendar','Agenda y disponibilidad del equipo',false],['Meta Ads','Los leads de formularios entran solos',true],['CRM actual (famyhub.app)','Webhooks mientras conviven los dos sistemas',false],['Google Sheets','Exportar reportes para la dueña',false]];
+function drawApps(){$('#apps').innerHTML=apps.map((a,i)=>`<div class="conn"><div><b>${a[0]}</b><small>${a[1]}</small></div>${a[2]?'<span class="pill p-gr">Conectado</span>':`<button class="btn alt" onclick="conApp(${i})">Conectar</button>`}</div>`).join('')}
+window.conApp=i=>{apps[i][2]=true;drawApps()};
+$('#dbForm').onsubmit=e=>{e.preventDefault();$('#dbOut').innerHTML='<p style="color:var(--soft)">Probando conexión…</p>';setTimeout(()=>{$('#dbOut').innerHTML=`<p class="up" style="font-weight:700;margin:12px 0 6px">Conectado · ${esc($('#dbMode').value.split(':')[0])}</p><table><thead><tr><th>Tabla de ustedes</th><th>Se ve en</th><th>Filas</th></tr></thead><tbody>${[['leads','Leads',1375],['citas','Citas y Orientaciones',1000],['gestiones','Historial del lead',4210],['conversaciones','Bandeja WhatsApp',2890],['pagos','Cartera',312],['usuarios','Equipo',9]].map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2].toLocaleString('es-CO')}</td></tr>`).join('')}</tbody></table>`},1200)};
+
+/* Configurar agente */
+const goals=[['Primer contacto','Presentarse, entender quién escribe y agendar una orientación a 0–2 días.','Termina cuando la cita queda agendada o la familia dice que no.'],['Confirmación','Confirmar asistencia y completar el perfil (edad del bebé, quién escribe, red de apoyo).','Termina con la cita confirmada o reagendada.'],['Recordatorio 15 min','Avisar que empieza y enviar el enlace de la sala principal.','Termina al enviar el enlace.'],['Reactivación','Reconectar sin presionar y ofrecer un nuevo horario.','Termina con nueva cita o con "no me interesa".'],['Recordatorio de pago','Avisar con amabilidad la cuota vencida y pedir el comprobante.','Termina cuando la familia envía el comprobante; lo valida cartera.']];
+$('#goals').innerHTML=goals.map(g=>`<details class="goal"><summary>${g[0]}</summary><div class="fld" style="margin-top:6px">Meta y pasos<textarea oninput="dirty()">${g[1]}</textarea></div><p style="font-size:13.5px;color:var(--soft);margin:6px 0 0">${g[2]}</p></details>`).join('');
+const rules=[['precio','No dar el precio por chat: invitar a verlo en la orientación',true],['cerca','Ofrecer primero horarios a 0–2 días',true],['horario','Respetar horario de contacto (L–V 7–7, sáb. 8–3)',true],['humano','Pasar a una persona si se molesta, pide un humano o pregunta algo médico',true],['audio','Responder audios de WhatsApp transcribiéndolos',true]];
+$('#rules').innerHTML=rules.map(r=>`<label class="tg"><span>${r[1]}</span><input type="checkbox" id="r_${r[0]}" ${r[2]?'checked':''} onchange="dirty()"></label>`).join('');
+const tools=[['Agendar y reagendar citas',true],['Enviar plantillas de WhatsApp',true],['Avisar al closer asignado',true],['Consultar el estado de pagos (solo lectura)',true],['Dar descuentos',false]];
+$('#tools').innerHTML=tools.map((t,i)=>`<label class="tg"><span>${t[0]}</span><input type="checkbox" ${t[1]?'checked':''} onchange="dirty()"></label>`).join('');
+let exN=3;function drawEx(){$('#exs').innerHTML=['Mamá con bebé de 4 meses que duda por el tiempo','Familia que pide cambiar la orientación','Objeción de precio resuelta sin dar cifras'].concat(Array.from({length:exN-3},(_,i)=>'Conversación agregada '+(i+1))).map(e=>`<div class="tg"><span>${esc(e)}</span><span class="pill p-gr">Usado</span></div>`).join('')}
+window.addEx=()=>{exN++;drawEx();dirty()};
+window.dirty=()=>{$('#draftPill').textContent='Borrador sin publicar';$('#draftPill').className='pill p-am'};
+let ver=4;window.publishCfg=b=>{ver++;$('#draftPill').textContent='Publicado · versión '+ver;$('#draftPill').className='pill p-gr'};
+let mode='fam';const tLog={fam:[],eq:[]};
+function cfg(){return{n:$('#cName2').value||'Sofía',u:$('#cTrato').value==='usted',e:$('#cEmoji').value!=='no',precio:$('#r_precio').checked,cerca:$('#r_cerca').checked,humano:$('#r_humano').checked}}
+function famReply(t){const c=cfg(),q=t.toLowerCase(),E=x=>c.e?x:'',T=(a,b)=>c.u?b:a;
+ if(c.humano&&/humano|persona|asesor|molest|médic|fiebre|enfermo/.test(q))return T('Entiendo, te paso con una persona del equipo ahora mismo. Te escribe en unos minutos.','Entiendo, lo comunico con una persona del equipo ahora mismo. Le escribe en unos minutos.')+E(' 🙏');
+ if(/cuest|precio|valor|caro/.test(q))return c.precio?T('Es una gran pregunta. El valor depende del plan y lo revisamos juntas en la orientación, donde ves si se ajusta a la rutina de tu bebé. ¿Te reservo ','Es una gran pregunta. El valor depende del plan y lo revisamos en la orientación, donde puede ver si se ajusta a la rutina de su bebé. ¿Le reservo ')+(c.cerca?'mañana a las 10:00 a. m. o a las 4:00 p. m.?':'un espacio la próxima semana?'):T('Te comparto los planes y precios de la base de conocimiento: ','Le comparto los planes y precios de la base de conocimiento: ')+'[precios cargados por FamyHub]. '+T('¿Te reservo la orientación para verlos con calma?','¿Le reservo la orientación para verlos con calma?');
+ if(/tiempo|ocupad|trabajo/.test(q))return T('Te entiendo, por eso las rutinas son de 10 a 20 minutos al día y se adaptan a tu horario. ','Le entiendo, por eso las rutinas son de 10 a 20 minutos al día y se adaptan a su horario. ')+E('😊 ')+T('¿Te queda mejor una orientación en la noche?','¿Le queda mejor una orientación en la noche?');
+ if(/hola|buen/.test(q))return T(`¡Hola! Soy ${c.n}, de FamyHub Learning. ¿Con quién tengo el gusto y qué edad tiene tu bebé?`,`¡Hola! Soy ${c.n}, de FamyHub Learning. ¿Con quién tengo el gusto y qué edad tiene su bebé?`)+E(' 👶');
+ return reply(t)}
+function tDraw(){$('#tMsgs').innerHTML=tLog[mode].map(m=>`<div class="m ${m[0]}">${esc(m[1])}${m[0]==='out'?`<small>${mode==='fam'?esc(cfg().n)+' · modo familia':'Asistente · modo equipo'}</small>`:''}</div>`).join('')||`<p style="color:var(--soft);margin:auto;text-align:center">${mode==='fam'?'Escribe como si fueras una mamá. Cambia el trato, los emojis o las reglas y vuelve a probar.':'Escribe como la dueña o una setter.'}</p>`;$('#tMsgs').scrollTop=1e5;
+ $('#tQuick').innerHTML=(mode==='fam'?['Hola','¿Cuánto cuesta?','No tengo tiempo','Quiero hablar con una persona','Mi bebé tiene fiebre']:['¿Cuántas confirmadas hay mañana?','¿Qué pagos están pendientes?','¿Cómo va la asistencia esta semana?']).map(x=>`<button type="button" onclick="tSay(this.textContent)">${x}</button>`).join('')}
+window.setMode=m=>{mode=m;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));tDraw()};
+window.tSay=x=>{$('#tTxt').value=x;tAsk()};
+window.tAsk=e=>{e&&e.preventDefault();const t=$('#tTxt').value.trim();if(!t)return;$('#tTxt').value='';tLog[mode].push(['in',t]);tDraw();setTimeout(()=>{tLog[mode].push(['out',mode==='fam'?famReply(t):answer(t)]);tDraw()},600)};
+window.runEval=b=>{b.disabled=true;let k=0;const c=cfg();const fails=[];if(!c.humano)fails.push('Mamá molesta pide hablar con una persona: el agente no la pasó');if(!c.precio)fails.push('Objeción de precio: dio cifras por chat');const t=setInterval(()=>{k++;$('#evBar').style.width=k/30*100+'%';$('#evOut').textContent=`Corriendo ${k} de 30…`;if(k>=30){clearInterval(t);b.disabled=false;$('#evOut').innerHTML=fails.length?`<b class="dn">${30-fails.length} de 30 pasaron.</b> Fallaron: ${fails.map(esc).join('; ')}.`:'<b class="up">30 de 30 pasaron.</b> Se puede publicar.'}},60)};
+drawEx();tDraw();
+
+/* Asistente */
+const aMsgs=[['out','Hola. Pregúntame por citas, asistencia, leads, pagos pendientes o cómo responder a una familia. Solo te muestro lo que tu rol puede ver.']];
+function drawA(){$('#aMsgs').innerHTML=aMsgs.map(m=>`<div class="m ${m[0]}">${esc(m[1])}${m[0]==='out'?'<small>Asistente FamyHub</small>':''}</div>`).join('');$('#aMsgs').scrollTop=1e5}
+$('#aQuick').innerHTML=['¿Cuántas confirmadas hay mañana?','¿Cómo va la asistencia esta semana?','¿Quiénes no asistieron?','¿Qué le digo a una mamá que dice que es caro?','¿Qué pagos están pendientes?','¿Cuánto hemos gastado este mes?'].map(t=>`<button type="button" onclick="aSay(this.textContent)">${t}</button>`).join('');
+function answer(q){q=q.toLowerCase();const by=s=>leads.filter(l=>l.st===s);
+ if(/confirmad/.test(q)){const m=by('Confirmada').filter(l=>l.day.startsWith('Mañana'));return`Mañana hay ${m.length} citas confirmadas: ${m.map(l=>l.name+' ('+l.day.replace('Mañana ','')+')').join(', ')||'ninguna'}. Sofía les hará el recordatorio de 15 minutos.`}
+ if(/asistencia/.test(q)){const prog=days.reduce((a,d)=>a+d[1],0),asis=days.reduce((a,d)=>a+d[3],0)+by('Asistió').length+by('Venta').length;return`Esta semana van ${asis} asistentes de ${prog} programadas (${Math.round(asis/prog*100)} %). El miércoles es el mejor día. Las citas agendadas con 3 o más días de anticipación solo llegan al 12 %: conviene ofrecer horarios más cercanos.`}
+ if(/no asist/.test(q)){const m=by('No asistió');return`No asistieron ${m.length}: ${m.map(l=>l.name).join(', ')}. ¿Lanzo la campaña de reactivación para reagendarlas?`}
+ if(/caro|precio|cuest/.test(q))return'Según el guion de objeciones: valida la preocupación, recuerda que son rutinas de 10 a 20 minutos guiadas por especialistas y que hay pago de contado o a crédito. Cierra ofreciendo ver el plan en la orientación, sin dar el precio por chat.';
+ if(/pago|cartera|pendiente|vencid|cuota/.test(q)){const pv=car.filter(c=>c.st==='Por validar'),ve=car.filter(c=>c.st==='Vencido');return`Hay ${pv.length} pagos por validar (${pv.map(c=>c.n).join(', ')||'ninguno'}) y ${ve.length} cuotas vencidas (${ve.map(c=>c.n+', venció el '+c.due).join('; ')||'ninguna'}). ¿Quieres que el agente les recuerde a las vencidas?`}
+ if(/meet|orientaci|conect/.test(q)){const S=sessions[0];const ok=S.ppl.filter(p=>p[1]&&p[4]>=15).length;return S.done?`En la orientación de las 10:00 se conectaron ${S.ppl.length} personas; ${ok} quedaron como asistidas (15 min o más) y hay ${S.ppl.filter(p=>!p[1]).length} sin identificar para asignar.`:'La orientación de las 10:00 aún no se ha sincronizado con Meet. Ve a Orientaciones (Meet) y pulsa Sincronizar.'}
+ if(/gast|costo|consumo/.test(q))return'En diciembre van $1.212.000 COP: troncal, GPU, WhatsApp y servidor. El costo por cita asistida es de $9.300 y por venta de $38.400. El detalle está en Consumo.';
+ if(/lead|sin gesti/.test(q))return'Hay 84 leads sin gestión. El agente puede hacerles el primer contacto hoy entre las 9:00 a. m. y las 6:00 p. m., dentro del horario permitido.';
+ return'Puedo responder sobre citas, asistencia, leads, reactivación, consumo y guiones del programa. Prueba con una de las preguntas sugeridas.'}
+window.aSay=t=>{$('#aTxt').value=t;ask()};
+window.ask=e=>{e&&e.preventDefault();const t=$('#aTxt').value.trim();if(!t)return;$('#aTxt').value='';aMsgs.push(['in',t]);drawA();setTimeout(()=>{aMsgs.push(['out',answer(t)]);drawA()},700)};
+
+/* Consumo */
+$('#cons').innerHTML=[['Minutos de voz','4.820','de 10.000 de la bolsa'],['Mensajes de WhatsApp','9.140','2.310 de plantilla'],['Tokens del LLM','18,4 M','modelo propio en GPU'],['Gasto del mes','$1.212.000','COP · todo incluido']].map(x=>`<div class="card kpi"><small>${x[0]}</small><div style="font-size:28px">${x[1]}</div><span style="color:var(--soft)">${x[2]}</span></div>`).join('');
+const cost=[['Por lead contactado',1100],['Por cita confirmada',4800],['Por cita asistida',9300],['Por venta',38400]];
+$('#costBars').innerHTML=cost.map(c=>`<div class="bar" style="grid-template-columns:160px minmax(0,1fr) 90px"><span>${c[0]}</span><div class="track"><i style="width:${c[1]/38400*100}%;background:var(--pu)"></i></div><b style="text-align:right;white-space:nowrap">$${c[1].toLocaleString('es-CO')}</b></div>`).join('');
+
+function drawAll(){drawDash();drawLeads();drawKanban()}
+drawAll();drawCar();drawTeam();drawMeet();drawApps();drawConvs();drawMsgs();drawA();setRole('duena');
+}
+</script>
+</body>
+</html>
